@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabDrop - Page Not Found</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body error-body">
+  <div class="card error-card">
+    <div class="error-brand">
+      <span class="brand-mark">{% include "_brand_mark.html" %}</span>
+      <span class="error-brand-name">LabDrop</span>
+    </div>
+    <p class="eyebrow">Lost in the lab</p>
+    <div class="error-code">404</div>
+    <h2 class="card-title">Page Not Found</h2>
+    <p class="card-subtitle">{{ message }}</p>
+    <a class="btn btn-primary" href="{{ url_for('home') }}">Return Home</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Faculty Announcements - LabDrop{% endblock %}
+{% block page_title %}Announcements{% endblock %}
+{% block nav %}
+  <a class="nav-item" href="{{ url_for('faculty_dashboard') }}">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </a>
+  <a class="nav-item" href="{{ url_for('faculty_dashboard') }}#groups">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    My Groups
+  </a>
+  <a class="nav-item active" href="{{ url_for('faculty_announcements') }}">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+    Announcements
+  </a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Announcements</h2>
+    <p class="page-subtitle">Official announcements sent to all faculty.</p>
+  </div>
+</div>
+<div class="card">
+  {% if announcements %}
+    <div class="list">
+      {% for ann in announcements %}
+        <div class="list-item">
+          <div>
+            <div class="list-title">{{ ann.message }}</div>
+            <div class="list-sub">From Admin • {{ ann.created_at.strftime('%Y-%m-%d %H:%M') if ann.created_at }}</div>
+          </div>
+          {% if not ann.is_read %}
+            <form method="POST" action="{{ url_for('faculty_announcement_read', announcement_id=ann.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-outline btn-sm">Mark Read</button>
+            </form>
+          {% else %}
+            <span class="badge badge-green">Read</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">No announcements yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabDrop - Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+  <div class="login-scene">
+    <section class="login-hero">
+      <div class="hero-glow hero-glow-one"></div>
+      <div class="hero-glow hero-glow-two"></div>
+      <div class="hero-copy">
+        <p class="hero-script">Your Lab</p>
+        <p class="hero-script">Our Platform...</p>
+      </div>
+      <div class="hero-emblem">
+        <div class="hero-cap">{% include "_brand_mark.html" %}</div>
+      </div>
+      <h1 class="hero-title">LabDrop</h1>
+      <p class="hero-subtitle">English Lab Submission Portal</p>
+      <p class="hero-tagline">Learn <span>•</span> Submit <span>•</span> Grow</p>
+      <div class="hero-book" aria-hidden="true">
+        <div class="hero-ornament"></div>
+      </div>
+    </section>
+
+    <section class="login-panel">
+      <div class="auth-card login-card">
+        <div class="auth-heading">
+          <p class="auth-kicker">LabDrop Portal</p>
+          <h2 class="auth-heading-title" data-auth-title data-login-text="Welcome Back" data-register-text="Create Account">Welcome Back</h2>
+          <p class="auth-heading-sub" data-auth-subtitle data-login-text="Sign in to continue your journey" data-register-text="Choose the account that fits you">Sign in to continue your journey</p>
+        </div>
+
+        <div class="auth-tabs role-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="student">
+            <span class="auth-tab-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+            </span>
+            Student
+          </button>
+          <button type="button" class="auth-tab" data-auth-tab="faculty">
+            <span class="auth-tab-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            Faculty
+          </button>
+          <button type="button" class="auth-tab" data-auth-tab="admin">
+            <span class="auth-tab-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 20 6v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            Admin
+          </button>
+        </div>
+
+        <div class="auth-mode-switch">
+          <button type="button" class="auth-mode-btn active" data-auth-mode="login">Login</button>
+          <button type="button" class="auth-mode-btn" data-auth-mode="register">Register</button>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login') }}" class="auth-form auth-mode-panel" data-auth-mode-panel="login">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="auth-tab-panel active" data-auth-panel="student">
+            <label class="field-label" for="login-student-roll">Roll Number</label>
+            <div class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input class="input" id="login-student-roll" name="identifier" type="text" placeholder="Roll Number" autocomplete="username" required>
+            </div>
+            <label class="field-label" for="login-student-dob">Date of Birth (YYYY-MM-DD)</label>
+            <div class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <input class="input" id="login-student-dob" name="password" type="date" autocomplete="bday" required>
+            </div>
+            <p class="field-hint">YYYY-MM-DD</p>
+          </div>
+          <div class="auth-tab-panel" data-auth-panel="faculty">
+            <label class="field-label" for="login-faculty-name">Faculty Name</label>
+            <div class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input class="input" id="login-faculty-name" name="identifier" type="text" placeholder="Faculty Name" autocomplete="username" disabled required>
+            </div>
+            <label class="field-label" for="login-faculty-password">Shared Admin Password</label>
+            <div class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input class="input" id="login-faculty-password" name="password" type="password" placeholder="Shared admin password" autocomplete="current-password" disabled required>
+            </div>
+          </div>
+          <div class="auth-tab-panel" data-auth-panel="admin">
+            <label class="field-label" for="login-admin-email">Email Address</label>
+            <div class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+              <input class="input" id="login-admin-email" name="identifier" type="email" placeholder="admin@labdrop.edu" autocomplete="username" disabled required>
+            </div>
+            <label class="field-label" for="login-admin-password">Admin Password</label>
+            <div class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input class="input" id="login-admin-password" name="password" type="password" placeholder="Admin password" autocomplete="current-password" disabled required>
+            </div>
+          </div>
+
+          <input type="hidden" name="role" id="login-role" value="student">
+
+          {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-primary btn-block btn-login">
+            Sign In
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </button>
+        </form>
+
+        <div class="auth-mode-panel" data-auth-mode-panel="register" hidden>
+          <p class="auth-register-copy">Create a new LabDrop account</p>
+          <div class="register-choice-list">
+            <a class="register-choice" href="{{ url_for('register_student') }}">
+              <span class="register-choice-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>
+              <span><strong>Student Registration</strong><small>Roll number, name and date of birth</small></span>
+            </a>
+            <a class="register-choice" href="{{ url_for('register_faculty') }}">
+              <span class="register-choice-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <span><strong>Faculty Registration</strong><small>Use the shared admin password</small></span>
+            </a>
+            <a class="register-choice" href="{{ url_for('register_admin') }}">
+              <span class="register-choice-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 20 6v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+              <span><strong>Admin Registration</strong><small>Initial administrator setup</small></span>
+            </a>
+          </div>
+          <button type="button" class="btn btn-outline btn-block" data-auth-switch="login">Back to Login</button>
+        </div>
+
+        <div class="auth-login-only">
+          <div class="auth-divider"><span>OR</span></div>
+          <button type="button" class="btn btn-outline btn-block" data-auth-switch="register">Create New Account</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

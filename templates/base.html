@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LabDrop{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% if not current_user %}public-body{% endif %}">
+{% if current_user %}
+  {% set display_name = current_user.full_name or current_user.faculty_name or current_user.email %}
+{% endif %}
+<div class="{% if current_user %}app-shell{% else %}public-shell{% endif %}">
+  {% if current_user %}
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="{{ url_for('home') }}">
+        <div class="brand-mark">{% include "_brand_mark.html" %}</div>
+        <div>
+          <div class="brand-name">LabDrop</div>
+          <div class="brand-sub">English Lab Portal</div>
+        </div>
+      </a>
+      <nav class="nav">
+        {% block nav %}{% endblock %}
+      </nav>
+      <div class="sidebar-footer">
+        <a class="sidebar-logout" href="{{ url_for('logout') }}">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </a>
+        <div class="sidebar-user">
+          <div class="avatar">{{ display_name[:1]|upper }}</div>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name">{{ display_name }}</div>
+            <div class="sidebar-user-role">{{ current_user_type }}</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  {% endif %}
+
+  <div class="{% if current_user %}main-area{% else %}public-main{% endif %}">
+    {% if current_user %}
+      <header class="topbar">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <h1 class="topbar-title">{% block page_title %}LabDrop{% endblock %}</h1>
+        <div class="topbar-user">
+          <div class="topbar-welcome">
+            <span class="topbar-greeting">Welcome, {{ display_name }}{% if current_user_type == 'student' %} <span class="topbar-id">(Roll: {{ current_user.roll_number }})</span>{% endif %}</span>
+            <span class="topbar-role">{{ current_user_type }}</span>
+          </div>
+          <div class="avatar avatar-lg">{{ display_name[:1]|upper }}</div>
+        </div>
+      </header>
+    {% else %}
+      <header class="public-header">
+        <a class="public-brand" href="{{ url_for('home') }}">
+          <span class="public-brand-mark">{% include "_brand_mark.html" %}</span>
+          <span>LabDrop</span>
+        </a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('login') }}">Sign In</a>
+      </header>
+    {% endif %}
+
+    <main class="{% if current_user %}content{% else %}public-content{% endif %}">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

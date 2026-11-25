@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - LabDrop{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block nav %}
+  {% include "_admin_nav.html" %}
+{% endblock %}
+{% block content %}
+{% if active_page != 'dashboard' %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Administration</p>
+    <h2 class="page-title">
+      {% if active_page == 'students' %}Students
+      {% elif active_page == 'faculty' %}Faculty
+      {% elif active_page == 'groups' %}Groups
+      {% else %}Admin Dashboard{% endif %}
+    </h2>
+    <p class="page-subtitle">
+      {% if active_page == 'students' %}Manage student accounts and access.
+      {% elif active_page == 'faculty' %}Manage faculty accounts and access.
+      {% elif active_page == 'groups' %}Review groups created across the system.
+      {% else %}System overview and management.{% endif %}
+    </p>
+  </div>
+</div>
+{% endif %}
+
+{% if active_page == 'dashboard' %}
+  <section class="admin-hero">
+    <div class="admin-crown">
+      <svg viewBox="0 0 64 64" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 22 20 34l12-20 12 20 12-12-5 28H13L8 22Z" fill="currentColor" fill-opacity="0.15"/>
+        <path d="M14 50h36"/>
+        <circle cx="8" cy="19" r="3" fill="currentColor"/>
+        <circle cx="32" cy="10" r="3" fill="currentColor"/>
+        <circle cx="56" cy="19" r="3" fill="currentColor"/>
+      </svg>
+    </div>
+    <p class="eyebrow">Royal Administration</p>
+    <h2 class="page-title">Admin Control Panel</h2>
+    <p class="admin-hero-sub">Power to Manage <span>•</span> Guide to Grow</p>
+  </section>
+
+  <div class="stat-grid admin-stat-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+      <div><div class="stat-value">{{ stats.students }}</div><div class="stat-label">Total Students</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon gold"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div><div class="stat-value">{{ stats.faculty }}</div><div class="stat-label">Total Faculty</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <div><div class="stat-value">{{ stats.groups }}</div><div class="stat-label">Total Groups</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div><div class="stat-value">{{ stats.submissions }}</div><div class="stat-label">Total Submissions</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div><div class="stat-value">{{ stats.admins }}</div><div class="stat-label">Total Admins</div></div>
+    </div>
+  </div>
+
+  <div class="admin-action-grid">
+    <section class="card action-card">
+      <span class="action-icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.4" fill="currentColor"/></svg>
+      </span>
+      <div>
+        <h3 class="card-title">Admin Password</h3>
+        <p class="card-subtitle">Update the shared password used by faculty members.</p>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('admin_settings') }}">Update Password</a>
+    </section>
+
+    <section class="card action-card">
+      <span class="action-icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+      </span>
+      <div>
+        <h3 class="card-title">Faculty Instructions</h3>
+        <p class="card-subtitle">Post notes and announcements to faculty members.</p>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('admin_announcements') }}">Post Note</a>
+    </section>
+
+    <section class="card status-card">
+      <h3 class="card-title">System Status</h3>
+      <div class="status-list">
+        <div class="status-row {% if system_status.database %}ok{% else %}bad{% endif %}">
+          <span class="status-dot"></span>
+          <span>Database Connected</span>
+          <span class="status-mark">{% if system_status.database %}✓{% else %}✕{% endif %}</span>
+        </div>
+        <div class="status-row {% if system_status.uploads %}ok{% else %}bad{% endif %}">
+          <span class="status-dot"></span>
+          <span>File Storage Ready</span>
+          <span class="status-mark">{% if system_status.uploads %}✓{% else %}✕{% endif %}</span>
+        </div>
+        <div class="status-row {% if system_status.online %}ok{% else %}bad{% endif %}">
+          <span class="status-dot"></span>
+          <span>All Systems Online</span>
+          <span class="status-mark">{% if system_status.online %}✓{% else %}✕{% endif %}</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Audit</p>
+          <h3 class="card-title">Recent Activity</h3>
+        </div>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('admin_activity') }}">View All</a>
+      </div>
+      {% if recent_logs %}
+        <div class="list">
+          {% for log in recent_logs %}
+            <div class="list-item">
+              <div>
+                <div class="list-title">{{ log.action }}</div>
+                <div class="list-sub">{{ log.details or 'No details' }}</div>
+                <div class="list-sub">{{ log.created_at.strftime('%Y-%m-%d %H:%M') if log.created_at }}</div>
+              </div>
+              {% if log.actor_role %}<span class="badge badge-gold">{{ log.actor_role }}</span>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">No activity recorded yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Shortcuts</p>
+          <h3 class="card-title">Management</h3>
+        </div>
+      </div>
+      <div class="quick-actions">
+        <a class="btn btn-outline btn-block" href="{{ url_for('admin_students') }}">Manage Students</a>
+        <a class="btn btn-outline btn-block" href="{{ url_for('admin_faculty') }}">Manage Faculty</a>
+        <a class="btn btn-outline btn-block" href="{{ url_for('admin_groups') }}">Manage Groups</a>
+        <a class="btn btn-outline btn-block" href="{{ url_for('admin_settings') }}#administrators">Manage Admins</a>
+      </div>
+    </section>
+  </div>
+
+{% elif active_page == 'students' %}
+  <div class="card">
+    <div class="card-head">
+      <h3 class="card-title">Registered Students</h3>
+      <span class="badge badge-gold">{{ students|length }} total</span>
+    </div>
+    {% if students %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Roll Number</th><th>Full Name</th><th>Status</th><th>Registered</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for student in students %}
+              <tr>
+                <td class="cell-strong">{{ student.roll_number }}</td>
+                <td>{{ student.full_name }}</td>
+                <td><span class="badge {% if student.is_active %}badge-green{% else %}badge-red{% endif %}">{% if student.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                <td>{{ student.created_at.strftime('%Y-%m-%d') if student.created_at else '-' }}</td>
+                <td class="cell-actions">
+                  <form method="POST" action="{{ url_for('admin_student_toggle_active', student_id=student.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline btn-sm">{% if student.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No students registered.</p>
+    {% endif %}
+  </div>
+
+{% elif active_page == 'faculty' %}
+  <div class="card">
+    <div class="card-head">
+      <h3 class="card-title">Registered Faculty</h3>
+      <span class="badge badge-gold">{{ faculty_list|length }} total</span>
+    </div>
+    {% if faculty_list %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Name</th><th>Branch</th><th>Groups</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for fac in faculty_list %}
+              <tr>
+                <td class="cell-strong">{{ fac.faculty_name }}</td>
+                <td>{{ fac.branch }}</td>
+                <td>{{ fac.groups|length }}</td>
+                <td><span class="badge {% if fac.is_active %}badge-green{% else %}badge-red{% endif %}">{% if fac.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                <td class="cell-actions">
+                  <form method="POST" action="{{ url_for('admin_faculty_toggle_active', faculty_id=fac.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline btn-sm">{% if fac.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No faculty registered.</p>
+    {% endif %}
+  </div>
+
+{% elif active_page == 'groups' %}
+  <div class="card">
+    <div class="card-head">
+      <h3 class="card-title">All Groups</h3>
+      <span class="badge badge-gold">{{ groups|length }} total</span>
+    </div>
+    {% if groups %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Group</th><th>Faculty</th><th>Members</th><th>Submissions</th><th>Created</th></tr></thead>
+          <tbody>
+            {% for group in groups %}
+              <tr>
+                <td class="cell-strong">{{ group.group_name }}</td>
+                <td>{{ group.faculty.faculty_name }}</td>
+                <td>{{ group.members|length }}</td>
+                <td>{{ group.submissions|length }}</td>
+                <td>{{ group.created_at.strftime('%Y-%m-%d') if group.created_at else '-' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No groups created.</p>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

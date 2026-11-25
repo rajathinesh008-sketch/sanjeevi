@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Admin Activity - LabDrop{% endblock %}
+{% block page_title %}System Activity{% endblock %}
+{% block nav %}
+  {% include "_admin_nav.html" %}
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">System Activity</h2>
+    <p class="page-subtitle">Recent administrative actions.</p>
+  </div>
+</div>
+<div class="card">
+  {% if logs %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') if log.created_at }}</td>
+              <td>{{ log.actor_id }}</td>
+              <td><span class="badge badge-gold">{{ log.action }}</span></td>
+              <td>{{ log.details }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No activity recorded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

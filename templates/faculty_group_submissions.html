@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Faculty Group Submissions - LabDrop{% endblock %}
+{% block page_title %}Group Submissions{% endblock %}
+{% block nav %}
+  <a class="nav-item" href="{{ url_for('faculty_dashboard') }}">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </a>
+  <a class="nav-item" href="{{ url_for('faculty_dashboard') }}#groups">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    My Groups
+  </a>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">{{ group.group_name }}</h2>
+    <p class="page-subtitle">Submissions from {{ members|length }} members</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('faculty_group_download_zip', group_id=group.id) }}">Download All as ZIP</a>
+</div>
+
+<div class="card">
+  {% if submissions %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Student</th><th>Roll Number</th><th>File</th><th>Size</th><th>Uploaded</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for sub in submissions %}
+            <tr>
+              <td>{{ sub.student.full_name }}</td>
+              <td class="cell-strong">{{ sub.student.roll_number }}</td>
+              <td class="cell-strong">{{ sub.original_filename }}</td>
+              <td>{{ sub.file_size }} bytes</td>
+              <td>{{ sub.uploaded_at.strftime('%Y-%m-%d %H:%M') if sub.uploaded_at }}</td>
+              <td class="cell-actions">
+                <a class="btn btn-outline btn-sm" href="{{ url_for('faculty_submission_download', submission_id=sub.id) }}">Download</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No submissions for this group yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Student Registration - LabDrop{% endblock %}
+{% block page_title %}Student Registration{% endblock %}
+{% block nav %}
+  <a class="nav-item" href="{{ url_for('home') }}">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </a>
+{% endblock %}
+{% block content %}
+<div class="public-content">
+  <div class="auth-card auth-card-page">
+    <div class="auth-heading">
+      <p class="auth-kicker">Student Portal</p>
+      <h2 class="auth-heading-title">Student Registration</h2>
+      <p class="auth-heading-sub">Register with your roll number, full name and date of birth. You will log in with your roll number and date of birth.</p>
+    </div>
+
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('register_student') }}" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-row">
+        <div class="form-field">
+          <label class="field-label" for="reg-roll">Roll Number</label>
+          <input class="input" id="reg-roll" name="roll_number" type="text" placeholder="e.g. 24CS001" required>
+        </div>
+        <div class="form-field">
+          <label class="field-label" for="reg-name">Full Name</label>
+          <input class="input" id="reg-name" name="full_name" type="text" placeholder="e.g. Sanjeevi" required>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="field-label" for="reg-dob">Date of Birth (YYYY-MM-DD)</label>
+        <input class="input" id="reg-dob" name="dob" type="date" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-login">Create Student Account</button>
+    </form>
+
+    <p class="auth-heading-sub" style="margin-top: 16px; text-align: center;">Already registered? <a class="link-gold" href="{{ url_for('login') }}">Back to login</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Admin Announcements - LabDrop{% endblock %}
+{% block page_title %}Announcements{% endblock %}
+{% block nav %}
+  {% include "_admin_nav.html" %}
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Send Announcement</h2>
+    <p class="page-subtitle">Broadcast messages to faculty.</p>
+  </div>
+</div>
+<div class="card">
+  <form method="POST" action="{{ url_for('admin_announcements') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-field">
+      <label class="field-label">Message</label>
+      <textarea class="input" name="message" rows="4" placeholder="Write an announcement..." required></textarea>
+    </div>
+    <div class="form-field">
+      <label class="field-label">Audience</label>
+      <select class="input" name="target" id="announcement-target">
+        <option value="all">All Faculty</option>
+        <option value="selected">Selected Faculty</option>
+      </select>
+    </div>
+    <div id="announcement-faculty-list" class="faculty-check-list" style="display:none;">
+      {% for fac in faculty_list %}
+        <label class="check-item">
+          <input type="checkbox" name="faculty_ids" value="{{ fac.id }}"> {{ fac.faculty_name }} ({{ fac.branch }})
+        </label>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-primary">Send Announcement</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3 class="card-title">Announcement History</h3>
+  {% if announcements %}
+    <div class="list">
+      {% for ann in announcements %}
+        <div class="list-item">
+          <div>
+            <div class="list-title">{{ ann.message }}</div>
+            <div class="list-sub">
+              {% if ann.faculty_id %}
+                To: {{ ann.faculty.faculty_name }}
+              {% else %}
+                To: All Faculty
+              {% endif %}
+              • {{ ann.created_at.strftime('%Y-%m-%d %H:%M') if ann.created_at }}
+            </div>
+          </div>
+          {% if not ann.is_read %}
+            <form method="POST" action="{{ url_for('admin_announcement_read', announcement_id=ann.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-outline btn-sm">Mark Read</button>
+            </form>
+          {% else %}
+            <span class="badge badge-green">Read</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">No announcements sent yet.</p>
+  {% endif %}
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var target = document.getElementById('announcement-target');
+    var list = document.getElementById('announcement-faculty-list');
+    if (target && list) {
+      target.addEventListener('change', function () {
+        list.style.display = this.value === 'selected' ? 'block' : 'none';
+      });
+    }
+  });
+</script>
+{% endblock %}

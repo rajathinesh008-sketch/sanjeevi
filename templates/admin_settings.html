@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Admin Settings - LabDrop{% endblock %}
+{% block page_title %}Admin Settings{% endblock %}
+{% block nav %}
+  {% include "_admin_nav.html" %}
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Admin Settings</h2>
+    <p class="page-subtitle">Manage the shared admin password and administrator accounts.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h3 class="card-title">Shared Admin Password</h3>
+  <p class="card-subtitle">Faculty members use this password when registering and signing in.</p>
+  {% if success %}
+    <div class="alert alert-success">{{ success }}</div>
+  {% endif %}
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+  <form method="POST" action="{{ url_for('admin_settings') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-field">
+      <label class="field-label">Current Shared Admin Password</label>
+      <input class="input" name="current_password" type="password" required>
+    </div>
+    <div class="form-field">
+      <label class="field-label">New Shared Admin Password</label>
+      <input class="input" name="new_password" type="password" placeholder="Minimum 6 characters" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Update Shared Admin Password</button>
+  </form>
+</div>
+
+<div class="card" id="administrators">
+  <div class="card-head">
+    <h3 class="card-title">Administrators</h3>
+    <span class="badge badge-gold">{{ admins|length }} of 3</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for item in admins %}
+          <tr>
+            <td class="cell-strong">{{ item.full_name }}</td>
+            <td>{{ item.email }}</td>
+            <td><span class="badge {% if item.is_active %}badge-green{% else %}badge-red{% endif %}">{% if item.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+            <td class="cell-actions">
+              {% if item.id == admin.id %}
+                <span class="muted">Current account</span>
+              {% else %}
+                <form method="POST" action="{{ url_for('admin_admin_toggle_active', admin_id=item.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline btn-sm">{% if item.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if admins|length < 3 %}
+    <h3 class="card-title" style="margin-top:22px;">Add Administrator</h3>
+    <form method="POST" action="{{ url_for('admin_admin_create') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-row">
+        <div class="form-field">
+          <label class="field-label">Full Name</label>
+          <input class="input" name="full_name" type="text" placeholder="e.g. Dr. Admin" required>
+        </div>
+        <div class="form-field">
+          <label class="field-label">Email Address</label>
+          <input class="input" name="email" type="email" placeholder="admin2@labdrop.edu" required>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="field-label">Admin Password</label>
+        <input class="input" name="password" type="password" placeholder="Minimum 6 characters" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Add Administrator</button>
+    </form>
+  {% else %}
+    <p class="muted" style="margin-top:18px;">The maximum of 3 administrator accounts has been reached.</p>
+  {% endif %}
+</div>
+{% endblock %}
