@@ -7,14 +7,16 @@ basedir = Path(__file__).resolve().parent
 def normalize_database_url(url: str) -> str:
     """Return a SQLAlchemy-compatible database URL.
 
-    Heroku (and some other providers) still hand out ``postgres://`` URLs,
-    while SQLAlchemy 2.x requires the ``postgresql://`` scheme.
+    Providers hand out ``postgres://`` or ``postgresql://`` URLs, but a bare
+    ``postgresql://`` scheme makes SQLAlchemy load psycopg2, which is not
+    installed. Point both at the bundled psycopg 3 driver instead.
     """
     if not url:
         return url
     cleaned = url.strip()
-    if cleaned.startswith("postgres://"):
-        cleaned = "postgresql://" + cleaned[len("postgres://") :]
+    for prefix in ("postgres://", "postgresql://"):
+        if cleaned.startswith(prefix):
+            return "postgresql+psycopg://" + cleaned[len(prefix) :]
     return cleaned
 
 
