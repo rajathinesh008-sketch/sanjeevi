@@ -1,7 +1,14 @@
 import os
+import warnings
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 basedir = Path(__file__).resolve().parent
+
+# Local development variables (e.g. DATABASE_URL) live here; real environment
+# variables always take precedence.
+load_dotenv(basedir / ".env.development.local", override=False)
 
 
 def normalize_database_url(url: str) -> str:
@@ -30,9 +37,16 @@ class Config:
     # the instance folder. In production set DATABASE_URL to a PostgreSQL URL,
     # e.g. postgresql://user:password@host:5432/labdrop
     default_sqlite_path = str(basedir / "instance" / "labdrop_permanent.db")
-    SQLALCHEMY_DATABASE_URI = normalize_database_url(
-        os.environ.get("DATABASE_URL") or "sqlite:///" + default_sqlite_path
-    )
+    _configured_url = normalize_database_url(os.environ.get("DATABASE_URL") or "")
+    if _configured_url and not _configured_url.startswith(("postgresql+psycopg://", "sqlite:")):
+        warnings.warn(
+            "DATABASE_URL is not a Postgres connection string (expected "
+            "postgresql://...); falling back to local SQLite. For Neon, copy the "
+            "connection string from Dashboard > Connect, not the Data API URL.",
+            stacklevel=1,
+        )
+        _configured_url = ""
+    SQLALCHEMY_DATABASE_URI = _configured_url or "sqlite:///" + default_sqlite_path
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
     if str(SQLALCHEMY_DATABASE_URI).startswith("sqlite"):
