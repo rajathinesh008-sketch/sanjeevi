@@ -48,12 +48,26 @@ class Config:
     WTF_CSRF_TIME_LIMIT = None
 
     # Secure session cookies.
+    # The dev server (`flask run --debug`) is typically viewed inside a
+    # cross-site iframe (e.g. the v0 preview), where Lax cookies are dropped
+    # and login/CSRF fail. Debug therefore defaults to SameSite=None, which
+    # browsers only accept with Secure. Override with SESSION_COOKIE_SAMESITE.
+    _debug = os.environ.get("FLASK_DEBUG", "").lower() in {"1", "true", "yes", "on"}
+    _cookie_samesite = (
+        os.environ.get("SESSION_COOKIE_SAMESITE") or ("None" if _debug else "Lax")
+    ).strip().capitalize()
+    if _cookie_samesite not in {"Lax", "Strict", "None"}:
+        _cookie_samesite = "Lax"
+    _cookie_secure = (
+        _cookie_samesite == "None"
+        or os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true"
+    )
     SESSION_COOKIE_HTTPONLY = True
-    SESSION_COOKIE_SAMESITE = "Lax"
-    SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true"
+    SESSION_COOKIE_SAMESITE = _cookie_samesite
+    SESSION_COOKIE_SECURE = _cookie_secure
     REMEMBER_COOKIE_HTTPONLY = True
-    REMEMBER_COOKIE_SAMESITE = "Lax"
-    REMEMBER_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true"
+    REMEMBER_COOKIE_SAMESITE = _cookie_samesite
+    REMEMBER_COOKIE_SECURE = _cookie_secure
 
 
 class DevelopmentConfig(Config):
